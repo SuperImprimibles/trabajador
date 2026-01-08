@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviator Tracker Pro</title>
+    <link rel="stylesheet" href="sidepanel.css">
+</head>
+
+<body>
+    <div class="container">
+
+
+
+        <!-- Estado Actual -->
+        <section class="section" style="position: relative; z-index: 50;">
+            <h2 class="section-title">
+                📊 Estado Actual
+                <span class="info-icon" id="pattern-info">ℹ️</span>
+            </h2>
+            <div class="current-state" id="current-state">
+                <div class="state-item">
+                    <span class="label">Último:</span>
+                    <span class="value" id="last-result">--</span>
+                </div>
+                <div class="state-item">
+                    <span class="label">Fase:</span>
+                    <span class="value" id="game-phase">
+                        <span class="status-dot"></span>
+                        <span id="phase-text">Desconocida</span>
+                    </span>
+                </div>
+                <div class="state-item full-width">
+                    <span class="label">Patrón Sniper:</span>
+                    <span class="value" id="filters-status">⏳ Esperando datos...</span>
+                </div>
+                <div class="state-item">
+                    <span class="label">Balance:</span>
+                    <span class="value" id="current-balance-display">--</span>
+                </div>
+            </div>
+
+            <!-- Tooltip del patrón -->
+            <div class="tooltip" id="pattern-tooltip">
+                <div class="tooltip-content">
+                    <h3>🎯 Diagrama de Flujo del Patrón</h3>
+                    <div class="flowchart">
+                        <div class="flow-step">
+                            <div class="flow-box start">🎲 Inicio</div>
+                            <div class="flow-arrow">↓</div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-box condition">¿Resultado < 1.12x?</div>
+                                    <div class="flow-arrow">↓ Sí</div>
+                            </div>
+                            <div class="flow-step">
+                                <div class="flow-box action">⏳ Esperar siguiente ronda</div>
+                                <div class="flow-arrow">↓</div>
+                            </div>
+                            <div class="flow-step">
+                                <div class="flow-box condition">¿Resultado > 1.25x?</div>
+                                <div class="flow-arrow">↓ Sí</div>
+                            </div>
+                            <div class="flow-step">
+                                <div class="flow-box success">✅ Ejecutar Apuesta</div>
+                            </div>
+                        </div>
+                        <p style="font-size: 11px; margin-top: 10px; color: #94a3b8;">
+                            El patrón busca un multiplicador bajo seguido de uno alto para maximizar probabilidades.
+                        </p>
+                    </div>
+                </div>
+        </section>
+
+        <!-- Estadísticas y Contador -->
+        <section class="section">
+            <h2 class="section-title">📊 Estadísticas y Contador</h2>
+
+            <div class="stats-grid-2x2">
+                <div class="stat-card-compact">
+                    <div class="stat-icon">🔢</div>
+                    <div class="stat-label-compact">Rondas</div>
+                    <div class="stat-value-compact primary" id="round-number">0</div>
+                </div>
+                <div class="stat-card-compact">
+                    <div class="stat-icon">🎲</div>
+                    <div class="stat-label-compact">Apuestas</div>
+                    <div class="stat-value-compact warning" id="stat-bets">0</div>
+                </div>
+                <div class="stat-card-compact">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-label-compact">Éxitos</div>
+                    <div class="stat-value-compact success" id="stat-system-wins">0</div>
+                </div>
+                <div class="stat-card-compact">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-label-compact">Pérdidas</div>
+                    <div class="stat-value-compact danger" id="stat-system-losses">0</div>
+                </div>
+            </div>
+
+            <button id="btn-reset-all" class="btn btn-secondary" style="padding: 8px;">
+                🔄 Reiniciar
+            </button>
+        </section>
+
+        <!-- Historial -->
+        <section class="section" style="position: relative; z-index: 45;">
+            <h2 class="section-title">
+                📜 Historial (Últimas 20)
+                <span class="info-icon" id="history-legend-icon">ℹ️</span>
+            </h2>
+            <div class="history-container" id="history-container">
+                <div class="history-empty">Esperando resultados...</div>
+            </div>
+
+            <!-- Tooltip de leyenda de colores -->
+            <div class="tooltip" id="history-legend-tooltip">
+                <div class="tooltip-content">
+                    <h3>🎨 Leyenda de Colores</h3>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #3b82f6;"></span>
+                            <span>Bajo (< 2x)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #a855f7;"></span>
+                            <span>Medio (2x - 3x)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #f59e0b;"></span>
+                            <span>Alto (3x - 10x)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #ef4444;"></span>
+                            <span>Muy Alto (> 10x)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calibración -->
+        <section class="section">
+            <h2 class="section-title">⚙️ Calibración de Botones</h2>
+            <div class="calibration-status">
+                <div class="cal-item">
+                    <span>Botón 1:</span>
+                    <span id="btn1-status" class="status-text">❌ No calibrado</span>
+                </div>
+                <div class="cal-item">
+                    <span>Botón 2:</span>
+                    <span id="btn2-status" class="status-text">❌ No calibrado</span>
+                </div>
+            </div>
+            <button id="btn-calibrate" class="btn btn-primary">
+                🎯 Calibrar Botones
+            </button>
+            <button id="btn-reset-cal" class="btn btn-secondary">
+                🔄 Resetear Calibración
+            </button>
+        </section>
+
+        <!-- Selección de Multiplicador -->
+        <section class="section" style="position: relative; z-index: 40;">
+            <h2 class="section-title">
+                🎲 Elemento de Multiplicador
+                <span class="info-icon" id="multiplier-info">ℹ️</span>
+            </h2>
+
+            <!-- Tooltip -->
+            <div class="tooltip" id="multiplier-tooltip">
+                <div class="tooltip-content">
+                    <h3>Selección de Elemento</h3>
+                    <p style="font-size: 13px; color: #cbd5e1;">
+                        Haz clic en el primer elemento del historial (el más reciente).
+                        Esto calibrará la detección de resultados.
+                    </p>
+                </div>
+            </div>
+
+            <div class="calibration-status">
+                <div class="cal-item">
+                    <span>Estado:</span>
+                    <span id="multiplier-status" class="status-text">❌ No seleccionado</span>
+                </div>
+            </div>
+            <button id="btn-select-multiplier" class="btn btn-primary">
+                🎯 Seleccionar Multiplicador
+            </button>
+            <button id="btn-reset-multiplier" class="btn btn-secondary">
+                🔄 Resetear Selección
+            </button>
+        </section>
+
+        <!-- Balance Tracking -->
+        <section class="section" id="section-balance">
+            <h2 class="section-title section-header-collapsible" id="header-balance">
+                <span>💰 Balance</span>
+                <span class="chevron" id="chevron-balance">▼</span>
+            </h2>
+            <div class="section-content hidden" id="content-balance">
+                <div class="balance-display">
+                    <div class="balance-value" id="balance-value">--</div>
+                    <div class="balance-change" id="balance-change"></div>
+                </div>
+                <div class="calibration-status">
+                    <div class="cal-item">
+                        <span>Estado:</span>
+                        <span id="balance-status" class="status-text">❌ No seleccionado</span>
+                    </div>
+                </div>
+                <button id="btn-select-balance" class="btn btn-primary">
+                    💰 Seleccionar Balance
+                </button>
+                <button id="btn-reset-balance" class="btn btn-secondary">
+                    🔄 Resetear Balance
+                </button>
+                <p style="font-size: 12px; color: #94a3b8; margin-top: 8px;">
+                    Haz clic en el texto que muestra tu dinero actual (ej: €100.00)
+                </p>
+            </div>
+        </section>
+
+        <!-- Sniper Trigger -->
+        <section class="section" id="section-sniper">
+            <h2 class="section-title section-header-collapsible" id="header-sniper">
+                <span>🎮 Sniper Trigger</span>
+                <span class="chevron" id="chevron-sniper">▼</span>
+            </h2>
+            <div class="section-content hidden" id="content-sniper">
+                <div class="sniper-status" id="sniper-status">
+                    <div class="status-row">
+                        <span>Estado:</span>
+                        <span id="sniper-state">🔴 Inactivo</span>
+                    </div>
+                    <div class="status-row">
+                        <span>Patrón:</span>
+                        <span id="pattern-state">Esperando bajo (<1.12)< /span>
+                    </div>
+                </div>
+                <button id="btn-toggle-sniper" class="btn btn-success">
+                    🟢 Activar Sniper
+                </button>
+                <button id="btn-test-click" class="btn btn-secondary">
+                    🧪 Probar Clics
+                </button>
+            </div>
+        </section>
+
+        <!-- Diagnóstico de Clicks -->
+        <section class="section" id="section-clicks">
+            <h2 class="section-title section-header-collapsible" id="header-clicks">
+                <span>🔍 Diagnóstico de Clicks</span>
+                <span class="chevron" id="chevron-clicks">▼</span>
+            </h2>
+            <div class="section-content hidden" id="content-clicks">
+                <div class="calibration-status">
+                    <div class="cal-item">
+                        <span>Total Clicks:</span>
+                        <span id="click-total" class="status-text">0</span>
+                    </div>
+                    <div class="cal-item">
+                        <span>Revertidos:</span>
+                        <span id="click-reverted" class="status-text">0</span>
+                    </div>
+                    <div class="cal-item">
+                        <span>Tasa de Éxito:</span>
+                        <span id="click-success-rate" class="status-text">--</span>
+                    </div>
+                </div>
+                <button id="btn-show-report" class="btn btn-primary">
+                    📊 Ver Reporte en Consola
+                </button>
+                <button id="btn-export-report" class="btn btn-secondary">
+                    💾 Exportar Reporte JSON
+                </button>
+                <button id="btn-clear-clicks" class="btn btn-secondary">
+                    🗑️ Limpiar Historial
+                </button>
+                <p style="font-size: 12px; color: #94a3b8; margin-top: 8px;">
+                    Monitorea clicks automáticos y detecta reversiones del casino
+                </p>
+            </div>
+        </section>
+
+        <!-- Anti-Dialog Bypass -->
+        <section class="section" id="section-bypass">
+            <h2 class="section-title section-header-collapsible" id="header-bypass">
+                <span>🛡️ Bypass de Diálogos</span>
+                <span class="chevron" id="chevron-bypass">▼</span>
+            </h2>
+            <div class="section-content hidden" id="content-bypass">
+                <div class="calibration-status">
+                    <div class="cal-item full-width">
+                        <span style="flex: 1;">Total Cerrados:</span>
+                        <span id="bypass-total" class="status-text" style="color: #f43f5e; font-size: 16px; font-weight: bold;">0</span>
+                    </div>
+                    <div class="cal-item full-width" style="margin-top: 8px;">
+                        <span style="flex: 1;">Último cierre:</span>
+                        <span id="bypass-last-time" class="status-text" style="font-size: 12px; color: #94a3b8;">--:--:--</span>
+                    </div>
+                </div>
+                 <p style="font-size: 12px; color: #94a3b8; margin-top: 8px;">
+                    Cierre automático de popups de "Seguir Jugando"
+                </p>
+            </div>
+        </section>
+
+        <!-- Controles Adicionales -->
+        <section class="section">
+            <h2 class="section-title">🛠️ Controles</h2>
+            <div class="controls-row">
+                <button id="btn-show-db" class="btn btn-primary" style="background: #8b5cf6;">
+                    📊 Base de Datos
+                </button>
+            </div>
+        </section>
+
+        <!-- Vista de BASE DE DATOS (Inline Section) -->
+        <section id="database-view" class="section hidden" style="border: 2px solid #8b5cf6;">
+            <div class="section-header-collapsible" style="margin-bottom: 12px; cursor: default;">
+                <h2 class="section-title" style="margin: 0;">🗄️ Base de Datos</h2>
+                <button id="btn-back-to-main-db" class="btn-icon" style="padding: 4px 8px; font-size: 11px;">❌
+                    Cerrar</button>
+            </div>
+
+            <div class="db-controls"
+                style="padding: 10px; display: flex; gap: 10px; justify-content: space-between; background: rgba(0,0,0,0.2); border-radius: 8px; margin-bottom: 12px;">
+                <div class="db-info">
+                    <span style="color: #94a3b8; font-size: 12px;">Registros:</span>
+                    <span id="db-total-count" style="color: #fff; font-weight: bold; margin-left: 4px;">0</span>
+                </div>
+                <div class="db-actions" style="display: flex; gap: 8px;">
+                    <button id="btn-export-txt" class="btn btn-success"
+                        style="padding: 4px 8px; font-size: 11px; width: auto;">💾 TXT</button>
+                    <button id="btn-clear-db" class="btn btn-danger"
+                        style="padding: 4px 8px; font-size: 11px; width: auto; background: #ef4444;">🗑️</button>
+                </div>
+            </div>
+
+            <div class="history-table-container" style="padding: 0; max-height: 300px; overflow-y: auto;">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th style="background: rgba(0,0,0,0.2);">Fecha</th>
+                            <th style="background: rgba(0,0,0,0.2);">Hora</th>
+                            <th style="background: rgba(0,0,0,0.2);">Mult.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="database-table-body">
+                        <tr>
+                            <td colspan="3" class="history-empty">Cargando datos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Vista de Historial Completo (Overlay remains for history if needed, though button was removed) -->
+    <div id="history-view" class="history-view hidden">
+        <div class="history-view-header">
+            <button id="btn-back-to-main-h" class="btn-icon">← Volver</button>
+            <h2>📜 Historial Reciente</h2>
+        </div>
+        <div class="history-table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Multiplicador</th>
+                        <th>Tiempo</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body">
+                    <tr>
+                        <td colspan="3">Cargando...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="sidepanel.js"></script>
+</body>
+
+</html>
